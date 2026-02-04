@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MJER Waza Trainer - Iaido Sekol</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #141414;
+            --primary: #DCA54A;
+            --primary-glow: rgba(220, 165, 74, 0.3);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --error: #ef4444;
+            --border: #262626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Noto Sans JP', sans-serif;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            min-height: 100vh;
+            background-color: var(--bg-dark);
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* --- Header & Navigation --- */
+        .header {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            background: linear-gradient(to bottom, #1a1a1a, var(--bg-dark));
+            border-bottom: 2px solid var(--primary);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+        }
+
+        .lang-switcher {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .lang-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+            color: #000;
+            border-color: var(--primary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-cols: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 0.8rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        /* --- Screens --- */
+        .screen {
+            display: none;
+            padding: 1.5rem;
+            flex: 1;
+            flex-direction: column;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Menu Cards --- */
+        .menu-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .game-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .game-card:hover {
+            border-color: var(--primary);
+            background: #1a1a1a;
+            transform: scale(1.02);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .game-card-icon {
+            font-size: 2rem;
+            margin-right: 1.2rem;
+            min-width: 50px;
+            height: 50px;
+            background: #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        .game-card-info h3 {
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+            color: var(--text-main);
+        }
+
+        .game-card-info p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .btn-full { width: 100%; margin-top: 1rem; }
+        
+        .btn-back {
+            align-self: flex-start;
+            border-color: #444;
+            color: #888;
+            padding: 0.5rem 1rem;
+            font-size: 0.7rem;
+            margin-bottom: 1rem;
+        }
+
+        /* --- Game Elements --- */
+        .waza-display {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .waza-jp {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .options-list {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        .option-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 1.2rem;
+            border-radius: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover { border-color: var(--primary); }
+        .option-btn.correct { background: rgba(34, 197, 94, 0.2); border-color: var(--success); color: var(--success); }
+        .option-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--error); color: var(--error); animation: shake 0.4s; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Matching */
+        .matching-grid {
+            display: grid;
+            grid-template-cols: 1fr 1fr;
+            gap: 0.8rem;
+        }
+
+        .match-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1.2rem 0.5rem;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.85rem;
+            cursor: pointer;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .match-item.selected { border-color: var(--primary); background: rgba(220, 165, 74, 0.1); }
+        .match-item.matched { opacity: 0.2; pointer-events: none; }
+
+        /* Sequence/Classify */
+        .sequence-container {
+            display: grid;
+            grid-template-cols: 1fr 1fr;
+            gap: 0.8rem;
+            height: 450px;
+        }
+
+        .scroll-area { overflow-y: auto; padding-right: 5px; }
+
+        .slot {
+            background: #0d0d0d;
+            border: 1px dashed var(--border);
+            margin-bottom: 0.6rem;
+            border-radius: 10px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 1rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .slot.active { border-color: var(--primary); background: rgba(220, 165, 74, 0.05); }
+        .slot.correct { border-color: var(--success); background: rgba(34, 197, 94, 0.05); }
+        .slot.wrong { border-color: var(--error); background: rgba(239, 68, 68, 0.05); }
+
+        .slot-num { color: var(--primary); margin-right: 1rem; font-weight: bold; font-family: 'Playfair Display'; }
+
+        .pool-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            margin-bottom: 0.6rem;
+            border-radius: 10px;
+            padding: 0.8rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .pool-item b { color: var(--primary); display: block; margin-bottom: 2px; }
+
+        /* Footer */
+        .footer {
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            background: var(--bg-dark);
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+        }
+
+        .footer p {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Responsive Scrollbars */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header class="header">
+        <h1>Sekol Iaido</h1>
+        <p id="ui-subtitle">MJER Waza Trainer</p>
+        
+        <div class="lang-switcher">
+            <button class="lang-btn active" data-lang="sl" onclick="changeLang('sl')">SL</button>
+            <button class="lang-btn" data-lang="de" onclick="changeLang('de')">DE</button>
+            <button class="lang-btn" data-lang="en" onclick="changeLang('en')">EN</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-value" id="stat-xp">0</span>
+                <span class="stat-label" id="lbl-xp">Točke (XP)</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" id="stat-streak">0</span>
+                <span class="stat-label" id="lbl-streak">Niz</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Menu -->
+    <div id="screen-menu" class="screen active">
+        <div class="menu-grid">
+            <div class="game-card" onclick="openGame('quiz')">
+                <div class="game-card-icon">🎯</div>
+                <div class="game-card-info">
+                    <h3 id="menu-quiz-title">Hitri kviz</h3>
+                    <p id="menu-quiz-desc">Prepoznaj sklop ali pomen tehnike.</p>
+                </div>
+            </div>
+            <div class="game-card" onclick="openGame('match')">
+                <div class="game-card-icon">🀄</div>
+                <div class="game-card-info">
+                    <h3 id="menu-match-title">Povezovanje parov</h3>
+                    <p id="menu-match-desc">Poveži JP ime s prevodom.</p>
+                </div>
+            </div>
+            <div class="game-card" onclick="showSetSelector()">
+                <div class="game-card-icon">🔢</div>
+                <div class="game-card-info">
+                    <h3 id="menu-seq-title">Pravilen vrstni red</h3>
+                    <p id="menu-seq-desc">Razvrsti waza po zaporedju v sklopu.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Set Selector -->
+    <div id="screen-selector" class="screen">
+        <button class="btn btn-back" onclick="goHome()">← Nazaj</button>
+        <h2 id="selector-title" style="font-size: 1rem; margin-bottom: 1.5rem;">Izberi sklop:</h2>
+        <div class="menu-grid" id="set-selector-list"></div>
+    </div>
+
+    <!-- Game Play Area -->
+    <div id="screen-game" class="screen">
+        <button class="btn btn-back" onclick="goHome()">← Prekini</button>
+        <div id="game-content"></div>
+    </div>
+
+    <footer class="footer">
+        <p>Muso Jikiden Eishin Ryu Iaido<br>Swordsmanship Sekol – Graz, Maribor, Koper, Premstätten.</p>
+    </footer>
+</div>
+
+<script>
+    // --- CANONICAL DATA ---
+    const SETS = [
+        { id: 'shoden', jp: '初伝', sl: 'Shoden Waza', de: 'Shoden Waza', en: 'Shoden Waza' },
+        { id: 'chuden', jp: '中伝', sl: 'Chuden Waza', de: 'Chuden Waza', en: 'Chuden Waza' },
+        { id: 'okuden_suwari', jp: '奥伝居業', sl: 'Okuden Suwari', de: 'Okuden Suwari', en: 'Okuden Suwari' },
+        { id: 'okuden_tachi', jp: '奥伝立业', sl: 'Okuden Tachi', de: 'Okuden Tachi', en: 'Okuden Tachi' },
+        { id: 'tsume_ai', jp: '詰合', sl: 'Tsume Ai', de: 'Tsume Ai', en: 'Tsume Ai' },
+        { id: 'kumitachi', jp: '組太刀', sl: 'Kumitachi Nanahon', de: 'Kumitachi Nanahon', en: 'Kumitachi Nanahon' },
+        { id: 'bangai_sanbon', jp: '番外三本', sl: 'Bangai Sanbon', de: 'Bangai Sanbon', en: 'Bangai Sanbon' },
+        { id: 'bangai_gohon', jp: '番外五本', sl: 'Bangai Gohon', de: 'Bangai Gohon', en: 'Bangai Gohon' },
+        { id: 'toho', jp: '刀法', sl: 'Toho Waza', de: 'Toho Waza', en: 'Toho Waza' }
+    ];
+
+    const WAZA = [
+        // Shoden
+        { set: 'shoden', order: 1, jp: 'mae', sl: 'naprej', de: 'vorne', en: 'front' },
+        { set: 'shoden', order: 2, jp: 'migi', sl: 'desno', de: 'rechts', en: 'right' },
+        { set: 'shoden', order: 3, jp: 'hidari', sl: 'levo', de: 'links', en: 'left' },
+        { set: 'shoden', order: 4, jp: 'ushiro', sl: 'zadaj', de: 'hinten', en: 'rear' },
+        { set: 'shoden', order: 5, jp: 'yaegaki', sl: 'večplastna pregrada', de: 'mehrfache Barrieren', en: 'manyfold barrier' },
+        { set: 'shoden', order: 6, jp: 'ukenagashi', sl: 'tekoče prestrezanje', de: 'fließendes Parieren', en: 'flowing parry' },
+        { set: 'shoden', order: 7, jp: 'kaishaku', sl: 'pomočnik pri seppuku', de: 'der Helfer beim Seppuku', en: 'seppuku assistant' },
+        { set: 'shoden', order: 8, jp: 'tsukekomi', sl: 'sledenje', de: 'Verfolgung', en: 'pursuit thrust' },
+        { set: 'shoden', order: 9, jp: 'tsukikage', sl: 'mesečev sij', de: 'Schatten des Mondes', en: 'moon shadow' },
+        { set: 'shoden', order: 10, jp: 'oikaze', sl: 'hrbtni veter', de: 'Rückenwind', en: 'tailwind' },
+        { set: 'shoden', order: 11, jp: 'nukiuchi', sl: 'izvlek in zasek', de: 'ziehen und schneiden', en: 'draw and cut' },
+        
+        // Chuden
+        { set: 'chuden', order: 1, jp: 'yokogumo', sl: 'prečni oblak', de: 'Querwolke', en: 'horizontal cloud' },
+        { set: 'chuden', order: 2, jp: 'toranoissoku', sl: 'tigrov korak', de: 'der Schritt des Tigers', en: 'tiger’s step' },
+        { set: 'chuden', order: 3, jp: 'inazuma', sl: 'strela', de: 'Blitz', en: 'lightning' },
+        { set: 'chuden', order: 4, jp: 'ukigumo', sl: 'plavajoči oblak', de: 'schwebende Wolke', en: 'floating cloud' },
+        { set: 'chuden', order: 5, jp: 'oroshi', sl: 'gorski veter', de: 'Bergwind', en: 'mountain wind' },
+        { set: 'chuden', order: 6, jp: 'iwanami', sl: 'valovi na skalah', de: 'zurückschlagende Welle', en: 'waves on rocks' },
+        { set: 'chuden', order: 7, jp: 'urokogaeshi', sl: 'obračanje lusk', de: 'Schuppenwende', en: 'reversed scale' },
+        { set: 'chuden', order: 8, jp: 'namigaeshi', sl: 'lomljenje valov', de: 'Welle kippt um', en: 'returning wave' },
+        { set: 'chuden', order: 9, jp: 'takiotoshi', sl: 'padec slapu', de: 'fallender Wasserfall', en: 'waterfall drop' },
+        { set: 'chuden', order: 10, jp: 'makko', sl: 'naravnost', de: 'frontal', en: 'straight ahead' },
+
+        // Okuden Suwari
+        { set: 'okuden_suwari', order: 1, jp: 'kasumi', sl: 'meglica', de: 'Dunst', en: 'mist' },
+        { set: 'okuden_suwari', order: 2, jp: 'sunegakoi', sl: 'zajeta goleni', de: 'Schienbeinschutz', en: 'shin enclosure' },
+        { set: 'okuden_suwari', order: 3, jp: 'tozume', sl: 'straža pri vratih', de: 'den Torweg bewachen', en: 'guard the door' },
+        { set: 'okuden_suwari', order: 4, jp: 'towaki', sl: 'ob strani vrat', de: 'unter der Türöffnung', en: 'beside the door' },
+        { set: 'okuden_suwari', order: 5, jp: 'shihogiri', sl: 'zasek v štiri smeri', de: 'Vier-Richtungs-Schnitt', en: 'four-direction cut' },
+        { set: 'okuden_suwari', order: 6, jp: 'tanashita', sl: 'pod polico', de: 'unter dem Regal', en: 'under the shelf' },
+        { set: 'okuden_suwari', order: 7, jp: 'ryozume', sl: 'omejen na obeh straneh', de: 'auf beiden Seiten blockiert', en: 'blocked on both sides' },
+        { set: 'okuden_suwari', order: 8, jp: 'torabashiri', sl: 'tigrov tek', de: 'Tigerlauf', en: 'tiger’s run' },
+        { set: 'okuden_suwari', order: 9, jp: 'itomagoi sono ichi', sl: 'poslavljanje 1', de: 'Abschied, Teil 1', en: 'farewell part 1' },
+        { set: 'okuden_suwari', order: 10, jp: 'itomagoi sono ni', sl: 'poslavljanje 2', de: 'Abschied, Teil 2', en: 'farewell part 2' },
+        { set: 'okuden_suwari', order: 11, jp: 'itomagoi sono san', sl: 'poslavljanje 3', de: 'Abschied, Teil 3', en: 'farewell part 3' },
+
+        // Toho
+        { set: 'toho', order: 1, jp: 'maegiri', sl: 'prednji zasek', de: 'Vorderschnitt', en: 'front cut' },
+        { set: 'toho', order: 2, jp: 'zengogiri', sl: 'prednji in zadnji zasek', de: 'vordere und hintere Schnitte', en: 'front and back cuts' },
+        { set: 'toho', order: 3, jp: 'kiriage gyakukesagiri', sl: 'naraščajoči rez', de: 'Aufsteigender Schnitt', en: 'rising cut' },
+        { set: 'toho', order: 4, jp: 'shihogiri', sl: 'zasek v štiri smeri', de: 'Schnitte in vier Richtungen', en: 'four-direction cut' },
+        { set: 'toho', order: 5, jp: 'kissakigaeshi', sl: 'obračanje konice meča', de: 'Spitze umdrehen', en: 'turning the tip' }
+    ];
+
+    const UI_TEXT = {
+        sl: { subtitle: 'Iaido MJER Trainer', xp: 'XP', streak: 'Niz', quiz_t: 'Hitri kviz', quiz_d: 'Prepoznaj sklop ali pomen.', match_t: 'Poveži pare', match_d: 'Poveži JP ime s prevodom.', seq_t: 'Zaporedje', seq_d: 'Razvrsti v sklopu.', select: 'Izberi sklop:', check: 'Preveri', finished: 'Končano!', mastered: 'Mojstrsko!' },
+        de: { subtitle: 'Iaido MJER Trainer', xp: 'Punkte', streak: 'Serie', quiz_t: 'Schnellquiz', quiz_d: 'Erkenne das Set oder Bedeutung.', match_t: 'Matching', match_d: 'JP Name mit Übersetzung verbinden.', seq_t: 'Reihenfolge', seq_d: 'Sortiere Techniken im Set.', select: 'Wähle ein Set:', check: 'Prüfen', finished: 'Fertig!', mastered: 'Meisterhaft!' },
+        en: { subtitle: 'Iaido MJER Trainer', xp: 'XP', streak: 'Streak', quiz_t: 'Quick Quiz', quiz_d: 'Identify set or meaning.', match_t: 'Match Pairs', match_d: 'Match JP with translation.', seq_t: 'Sequence', seq_d: 'Sort waza in correct order.', select: 'Select Set:', check: 'Check', finished: 'Finished!', mastered: 'Mastered!' }
+    };
+
+    // --- APP STATE ---
+    let currentLang = 'sl';
+    let xp = parseInt(localStorage.getItem('sekol_xp')) || 0;
+    let streak = 0;
+    let activeGame = null;
+    let gameData = {};
+
+    // --- UI ENGINE ---
+    function updateUI() {
+        const t = UI_TEXT[currentLang];
+        document.getElementById('ui-subtitle').innerText = t.subtitle;
+        document.getElementById('lbl-xp').innerText = t.xp;
+        document.getElementById('lbl-streak').innerText = t.streak;
+        document.getElementById('stat-xp').innerText = xp;
+        document.getElementById('stat-streak').innerText = streak;
+
+        document.getElementById('menu-quiz-title').innerText = t.quiz_t;
+        document.getElementById('menu-quiz-desc').innerText = t.quiz_d;
+        document.getElementById('menu-match-title').innerText = t.match_t;
+        document.getElementById('menu-match-desc').innerText = t.match_d;
+        document.getElementById('menu-seq-title').innerText = t.seq_t;
+        document.getElementById('menu-seq-desc').innerText = t.seq_d;
+
+        document.getElementById('selector-title').innerText = t.select;
+        localStorage.setItem('sekol_xp', xp);
+    }
+
+    function changeLang(lang) {
+        currentLang = lang;
+        document.querySelectorAll('.lang-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.lang === lang);
+        });
+        updateUI();
+        if (activeGame === 'sequence-list') showSetSelector();
+    }
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('screen-' + id).classList.add('active');
+    }
+
+    function goHome() {
+        activeGame = null;
+        showScreen('menu');
+    }
+
+    // --- GAMES ---
+
+    // 1. QUIZ
+    function openGame(type) {
+        activeGame = type;
+        showScreen('game');
+        if (type === 'quiz') nextQuiz();
+        else if (type === 'match') startMatch();
+    }
+
+    function nextQuiz() {
+        const target = WAZA[Math.floor(Math.random() * WAZA.length)];
+        const isSetMode = Math.random() > 0.5;
+        let question, options, correctId;
+
+        if (isSetMode) {
+            question = currentLang === 'sl' ? `V kateri sklop spada <b>${target.jp}</b>?` : currentLang === 'de' ? `Zu welchem Set gehört <b>${target.jp}</b>?` : `Which set does <b>${target.jp}</b> belong to?`;
+            correctId = target.set;
+            options = SETS.sort(() => 0.5 - Math.random()).slice(0, 4);
+            if (!options.find(o => o.id === correctId)) options[0] = SETS.find(s => s.id === correctId);
+        } else {
+            question = currentLang === 'sl' ? `Kaj pomeni <b>${target.jp}</b>?` : currentLang === 'de' ? `Was bedeutet <b>${target.jp}</b>?` : `What is the meaning of <b>${target.jp}</b>?`;
+            correctId = target.jp;
+            const others = WAZA.filter(w => w.jp !== target.jp).sort(() => 0.5 - Math.random()).slice(0, 3);
+            options = [target, ...others].sort(() => 0.5 - Math.random());
+        }
+
+        document.getElementById('game-content').innerHTML = `
+            <div class="waza-display">
+                <p style="font-size: 0.9rem; color: var(--text-muted)">${question}</p>
+                <span class="waza-jp">${target.jp}</span>
+            </div>
+            <div class="options-list">
+                ${options.map(opt => `
+                    <button class="option-btn" onclick="checkQuiz('${isSetMode ? opt.id : opt.jp}', '${correctId}', this)">
+                        ${isSetMode ? opt[currentLang] : opt[currentLang]}
+                    </button>
+                `).join('')}
+            </div>
+        `;
+        gameData = { locked: false };
+    }
+
+    function checkQuiz(selected, correct, btn) {
+        if (gameData.locked) return;
+        gameData.locked = true;
+
+        const isOk = selected === correct;
+        btn.classList.add(isOk ? 'correct' : 'wrong');
+
+        if (isOk) { xp += 10; streak++; } else { xp = Math.max(0, xp - 5); streak = 0; }
+        updateUI();
+
+        setTimeout(nextQuiz, 1200);
+    }
+
+    // 2. MATCHING
+    function startMatch() {
+        const pool = WAZA.sort(() => 0.5 - Math.random()).slice(0, 6);
+        const jps = pool.map(w => ({ id: w.jp, val: w.jp })).sort(() => 0.5 - Math.random());
+        const locals = pool.map(w => ({ id: w.jp, val: w[currentLang] })).sort(() => 0.5 - Math.random());
+
+        document.getElementById('game-content').innerHTML = `
+            <div class="matching-grid">
+                <div id="col-jp" class="options-list">
+                    ${jps.map(it => `<div class="match-item" data-id="${it.id}" onclick="clickMatch(this, 'jp')">${it.val}</div>`).join('')}
+                </div>
+                <div id="col-local" class="options-list">
+                    ${locals.map(it => `<div class="match-item" data-id="${it.id}" onclick="clickMatch(this, 'local')">${it.val}</div>`).join('')}
+                </div>
+            </div>
+        `;
+        gameData = { jp: null, local: null, pairs: 0 };
+    }
+
+    function clickMatch(el, type) {
+        if (el.classList.contains('matched')) return;
+        document.querySelectorAll(`#col-${type} .match-item`).forEach(i => i.classList.remove('selected'));
+        el.classList.add('selected');
+        gameData[type] = el.dataset.id;
+
+        if (gameData.jp && gameData.local) {
+            const jpEl = document.querySelector(`#col-jp .match-item[data-id="${gameData.jp}"].selected`);
+            const localEl = document.querySelector(`#col-local .match-item[data-id="${gameData.local}"].selected`);
+
+            if (gameData.jp === gameData.local) {
+                jpEl.classList.add('matched'); localEl.classList.add('matched');
+                xp += 5; gameData.pairs++;
+                if (gameData.pairs === 6) { streak++; setTimeout(startMatch, 1000); }
+            } else {
+                jpEl.classList.add('wrong'); localEl.classList.add('wrong');
+                streak = 0; setTimeout(() => { jpEl.classList.remove('wrong', 'selected'); localEl.classList.remove('wrong', 'selected'); }, 400);
+            }
+            gameData.jp = null; gameData.local = null;
+            updateUI();
+        }
+    }
+
+    // 3. SEQUENCE
+    function showSetSelector() {
+        activeGame = 'sequence-list';
+        showScreen('selector');
+        document.getElementById('set-selector-list').innerHTML = SETS.map(s => `
+            <div class="game-card" onclick="startSequence('${s.id}')">
+                <div class="game-card-icon">📜</div>
+                <div class="game-card-info">
+                    <h3>${s[currentLang]}</h3>
+                    <p>${s.jp}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function startSequence(setId) {
+        activeGame = 'sequence-play';
+        showScreen('game');
+        const setWaza = WAZA.filter(w => w.set === setId).sort((a, b) => a.order - b.order);
+        gameData = { setId, waza: setWaza, placed: new Array(setWaza.length).fill(null), activeSlot: null };
+        renderSequence();
+    }
+
+    function renderSequence() {
+        const pool = gameData.waza.filter(w => !gameData.placed.find(p => p?.jp === w.jp)).sort(() => 0.5 - Math.random());
+        const t = UI_TEXT[currentLang];
+
+        document.getElementById('game-content').innerHTML = `
+            <div class="sequence-container">
+                <div class="scroll-area">
+                    ${gameData.placed.map((w, i) => `
+                        <div class="slot ${gameData.activeSlot === i ? 'active' : ''}" onclick="selectSlot(${i})">
+                            <span class="slot-num">${i+1}</span>
+                            <span>${w ? w.jp : '...'}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="scroll-area">
+                    ${pool.map(w => `
+                        <div class="pool-item" onclick="placeSlot('${w.jp}')">
+                            <b>${w.jp}</b><small>${w[currentLang]}</small>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            <button class="btn btn-full" onclick="checkSequence()">${t.check}</button>
+        `;
+    }
+
+    function selectSlot(i) {
+        if (gameData.placed[i]) gameData.placed[i] = null;
+        gameData.activeSlot = i;
+        renderSequence();
+    }
+
+    function placeSlot(jp) {
+        if (gameData.activeSlot === null) return;
+        gameData.placed[gameData.activeSlot] = WAZA.find(w => w.jp === jp);
+        gameData.activeSlot = null;
+        renderSequence();
+    }
+
+    function checkSequence() {
+        const slots = document.querySelectorAll('.slot');
+        let correct = 0;
+        gameData.placed.forEach((w, i) => {
+            const isOk = w && w.order === (i + 1);
+            slots[i].classList.add(isOk ? 'correct' : 'wrong');
+            if (isOk) correct++;
+        });
+
+        if (correct === gameData.waza.length) {
+            xp += 50; streak++; alert(UI_TEXT[currentLang].mastered); setTimeout(goHome, 1500);
+        } else {
+            xp += correct * 2; alert(`${correct} / ${gameData.waza.length}`);
+        }
+        updateUI();
+    }
+
+    // INIT
+    updateUI();
+</script>
+
+</body>
+</html>
